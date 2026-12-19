@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Magic 8 Ball">
+<meta name="theme-color" content="#0756b8">
+
+<title>Magic 8 Ball</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0756b8;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  min-height: 100svh;
+}
+
+.screen {
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  background: #0756b8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding:
+    max(30px, env(safe-area-inset-top))
+    22px
+    max(35px, env(safe-area-inset-bottom));
+}
+
+.answer-area {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20px 5px;
+}
+
+#answer {
+  color: white;
+  font-size: clamp(32px, 9vw, 58px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+button {
+  flex-shrink: 0;
+  width: 85%;
+  max-width: 340px;
+  padding: 20px 15px;
+  margin-bottom: 8px;
+  border: 3px solid white;
+  border-radius: 12px;
+  background: transparent;
+  color: white;
+  font-size: 23px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:active {
+  background: rgba(255,255,255,0.2);
+}
+
+button:disabled {
+  opacity: 0.65;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="screen">
+
+  <div class="answer-area">
+    <div id="answer">ASK ME ANYTHING</div>
+  </div>
+
+  <button id="shake">SHAKE IT</button>
+
+</div>
+
+<script>
+
+const answers = [
+  "IT IS CERTAIN",
+  "IT IS DECIDEDLY SO",
+  "WITHOUT A DOUBT",
+  "YES, DEFINITELY",
+  "YOU MAY RELY ON IT",
+  "AS I SEE IT, YES",
+  "MOST LIKELY",
+  "OUTLOOK GOOD",
+  "YES",
+  "SIGNS POINT TO YES",
+  "REPLY HAZY, TRY AGAIN",
+  "ASK AGAIN LATER",
+  "BETTER NOT TELL YOU NOW",
+  "CANNOT PREDICT NOW",
+  "CONCENTRATE AND ASK AGAIN",
+  "DON'T COUNT ON IT",
+  "MY REPLY IS NO",
+  "MY SOURCES SAY NO",
+  "OUTLOOK NOT SO GOOD",
+  "VERY DOUBTFUL"
+];
+
+let previous = -1;
+let busy = false;
+
+function shakeBall() {
+
+  if (busy) return;
+
+  busy = true;
+
+  const answer = document.getElementById("answer");
+  const button = document.getElementById("shake");
+
+  button.disabled = true;
+  answer.textContent = "...";
+
+  let random;
+
+  do {
+    random = Math.floor(Math.random() * answers.length);
+  } while (random === previous);
+
+  previous = random;
+
+  setTimeout(() => {
+
+    answer.textContent = answers[random];
+
+    button.disabled = false;
+    busy = false;
+
+  }, 1250);
+}
+
+document.getElementById("shake")
+  .addEventListener("click", shakeBall);
+
+</script>
+
+</body>
+
+</html>
+
