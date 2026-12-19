@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Magic 8 Ball">
 <meta name="theme-color" content="#0756b8">
 <title>Magic 8 Ball</title>
@@ -29,13 +28,13 @@ body {
 }
 
 .screen {
-  width: 100%;
-  height: 100%;
-  height: 100svh;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 4vh 5vw;
+  padding: 3vh 4vw;
   background: #0756b8;
 }
 
@@ -45,7 +44,6 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  text-align: center;
 }
 
 #answer {
@@ -53,10 +51,10 @@ body {
   color: white;
   font-weight: 900;
   line-height: 1.08;
-  letter-spacing: 0.5px;
+  letter-spacing: 0;
+  text-align: center;
   text-transform: uppercase;
   overflow-wrap: break-word;
-  text-align: center;
   font-size: 100px;
 }
 </style>
@@ -98,34 +96,39 @@ let previous = -1;
 let busy = false;
 
 const answer = document.getElementById("answer");
-const area = document.querySelector(".answer-area");
 
 function fitText() {
-  const maxWidth = area.clientWidth * 0.96;
-  const maxHeight = area.clientHeight * 0.90;
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  const length = answer.textContent.length;
 
-  let low = 10;
-  let high = 220;
-  let best = 10;
+  // Start with a large font based on answer length.
+  let size;
 
-  // Measure using the actual text and font.
-  while (high - low > 0.5) {
-    const middle = (low + high) / 2;
-
-    answer.style.fontSize = middle + "px";
-
-    if (
-      answer.scrollWidth <= maxWidth &&
-      answer.scrollHeight <= maxHeight
-    ) {
-      best = middle;
-      low = middle;
-    } else {
-      high = middle;
-    }
+  if (length <= 8) {
+    size = height * 0.48;
+  } else if (length <= 16) {
+    size = height * 0.34;
+  } else if (length <= 23) {
+    size = height * 0.27;
+  } else {
+    size = height * 0.21;
   }
 
-  answer.style.fontSize = best + "px";
+  // Keep the font within screen limits.
+  size = Math.min(size, width * 0.20, 190);
+
+  answer.style.fontSize = size + "px";
+
+  // Reduce only if the answer actually overflows.
+  while (
+    size > 20 &&
+    (answer.scrollWidth > answer.parentElement.clientWidth ||
+     answer.scrollHeight > answer.parentElement.clientHeight)
+  ) {
+    size -= 2;
+    answer.style.fontSize = size + "px";
+  }
 }
 
 function showAnswer() {
@@ -153,11 +156,7 @@ function showAnswer() {
 document.body.addEventListener("click", showAnswer);
 
 window.addEventListener("resize", fitText);
-window.addEventListener("orientationchange", () => {
-  setTimeout(fitText, 300);
-});
 
-// Wait until the screen is laid out before sizing.
 window.addEventListener("load", () => {
   fitText();
   setTimeout(fitText, 500);
