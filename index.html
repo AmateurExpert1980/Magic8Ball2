@@ -7,7 +7,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Magic 8 Ball">
 <meta name="theme-color" content="#0756b8">
-
 <title>Magic 8 Ball</title>
 
 <style>
@@ -25,24 +24,19 @@ html, body {
 }
 
 body {
-  min-height: 100svh;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
 }
 
 .screen {
   width: 100%;
-  height: 100vh;
+  height: 100%;
   height: 100svh;
-  background: #0756b8;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding:
-    max(20px, env(safe-area-inset-top))
-    max(25px, env(safe-area-inset-right))
-    max(20px, env(safe-area-inset-bottom))
-    max(25px, env(safe-area-inset-left));
+  padding: 4vh 5vw;
+  background: #0756b8;
 }
 
 .answer-area {
@@ -57,13 +51,13 @@ body {
 #answer {
   width: 100%;
   color: white;
-  font-size: 60px;
   font-weight: 900;
-  line-height: 1.12;
-  letter-spacing: 1px;
+  line-height: 1.08;
+  letter-spacing: 0.5px;
   text-transform: uppercase;
   overflow-wrap: break-word;
   text-align: center;
+  font-size: 100px;
 }
 </style>
 </head>
@@ -77,7 +71,6 @@ body {
 </div>
 
 <script>
-
 const answers = [
   "IT IS CERTAIN",
   "IT IS DECIDEDLY SO",
@@ -105,33 +98,40 @@ let previous = -1;
 let busy = false;
 
 const answer = document.getElementById("answer");
+const area = document.querySelector(".answer-area");
 
 function fitText() {
-  const area = document.querySelector(".answer-area");
+  const maxWidth = area.clientWidth * 0.96;
+  const maxHeight = area.clientHeight * 0.90;
 
-  let fontSize = Math.min(
-    area.clientWidth * 0.16,
-    area.clientHeight * 0.30,
-    180
-  );
+  let low = 10;
+  let high = 220;
+  let best = 10;
 
-  answer.style.fontSize = fontSize + "px";
+  // Measure using the actual text and font.
+  while (high - low > 0.5) {
+    const middle = (low + high) / 2;
 
-  while (
-    fontSize > 20 &&
-    (answer.scrollHeight > area.clientHeight * 0.90 ||
-     answer.scrollWidth > area.clientWidth * 0.95)
-  ) {
-    fontSize -= 2;
-    answer.style.fontSize = fontSize + "px";
+    answer.style.fontSize = middle + "px";
+
+    if (
+      answer.scrollWidth <= maxWidth &&
+      answer.scrollHeight <= maxHeight
+    ) {
+      best = middle;
+      low = middle;
+    } else {
+      high = middle;
+    }
   }
+
+  answer.style.fontSize = best + "px";
 }
 
-function shakeBall() {
+function showAnswer() {
   if (busy) return;
 
   busy = true;
-
   answer.textContent = "...";
   fitText();
 
@@ -150,15 +150,18 @@ function shakeBall() {
   }, 1250);
 }
 
-// Tap anywhere to reveal the next answer
-document.body.addEventListener("click", shakeBall);
+document.body.addEventListener("click", showAnswer);
 
-// Adjust text if screen orientation or size changes
 window.addEventListener("resize", fitText);
+window.addEventListener("orientationchange", () => {
+  setTimeout(fitText, 300);
+});
 
-// Initial text sizing
-fitText();
-
+// Wait until the screen is laid out before sizing.
+window.addEventListener("load", () => {
+  fitText();
+  setTimeout(fitText, 500);
+});
 </script>
 
 </body>
