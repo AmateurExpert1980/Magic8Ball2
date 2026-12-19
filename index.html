@@ -109,14 +109,18 @@ const answer = document.getElementById("answer");
 function fitText() {
   const area = document.querySelector(".answer-area");
 
-  let fontSize = 100;
+  let fontSize = Math.min(
+    area.clientWidth * 0.16,
+    area.clientHeight * 0.30,
+    180
+  );
 
   answer.style.fontSize = fontSize + "px";
 
   while (
-    fontSize > 18 &&
-    (answer.scrollHeight > area.clientHeight * 0.82 ||
-     answer.scrollWidth > area.clientWidth * 0.92)
+    fontSize > 20 &&
+    (answer.scrollHeight > area.clientHeight * 0.90 ||
+     answer.scrollWidth > area.clientWidth * 0.95)
   ) {
     fontSize -= 2;
     answer.style.fontSize = fontSize + "px";
